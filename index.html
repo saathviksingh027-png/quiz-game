@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Quiz Website</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            text-align: center;
+            padding: 30px;
+        }
+
+        .quiz-box {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px #333;
+        }
+
+        h1 {
+            color: #764ba2;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4b55b5;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+    <h1>🏆 Quiz Challenge</h1>
+
+    <h3 id="question">Question</h3>
+
+    <div id="answers"></div>
+
+    <p id="result"></p>
+
+    <button id="next" onclick="nextQuestion()">
+        Next Question
+    </button>
+
+    <button onclick="restartQuiz()">
+        Restart Quiz
+    </button>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        question: "1. What is the capital of India?",
+        answers: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+        correct: "New Delhi"
+    },
+    {
+        question: "2. Which planet is known as the Red Planet?",
+        answers: ["Earth", "Mars", "Jupiter", "Venus"],
+        correct: "Mars"
+    },
+    {
+        question: "3. How many days are in a week?",
+        answers: ["5", "6", "7", "8"],
+        correct: "7"
+    },
+    {
+        question: "4. Which language is used to create web pages?",
+        answers: ["HTML", "Python", "C++", "Java"],
+        correct: "HTML"
+    },
+    {
+        question: "5. Which is the largest ocean?",
+        answers: ["Indian", "Atlantic", "Pacific", "Arctic"],
+        correct: "Pacific"
+    }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+
+    answered = false;
+
+    document.getElementById("result").innerHTML = "";
+
+    let q = questions[current];
+
+    document.getElementById("question").innerHTML =
+        q.question;
+
+    let answerBox = document.getElementById("answers");
+
+    answerBox.innerHTML = "";
+
+    q.answers.forEach(answer => {
+
+        let btn = document.createElement("button");
+
+        btn.innerText = answer;
+
+        btn.onclick = function() {
+            checkAnswer(answer, btn);
+        };
+
+        answerBox.appendChild(btn);
+
+    });
+
+    document.getElementById("next").style.display = "block";
+}
+
+function checkAnswer(answer, btn) {
+
+    if (answered) return;
+
+    answered = true;
+
+    let correct = questions[current].correct;
+
+    if (answer === correct) {
+        score++;
+        document.getElementById("result").innerHTML =
+            "✅ Correct Answer!";
+    } else {
+        document.getElementById("result").innerHTML =
+            "❌ Wrong! Correct answer: " + correct;
+    }
+
+    let buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach(button => {
+        button.disabled = true;
+
+        if (button.innerText === correct) {
+            button.style.background = "green";
+        } else if (button === btn) {
+            button.style.background = "red";
+        }
+    });
+}
+
+function nextQuestion() {
+
+    if (!answered) {
+        document.getElementById("result").innerHTML =
+            "Please select an answer first!";
+        return;
+    }
+
+    current++;
+
+    if (current < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+
+    document.querySelector(".quiz-box").innerHTML = `
+        <h1>🎉 Quiz Completed!</h1>
+        <h2>Your Score: ${score}/${questions.length}</h2>
+        <p>${score === questions.length ?
+            "Excellent! Perfect Score!" :
+            "Great effort! Keep learning!"}</p>
+        <button onclick="restartQuiz()">Play Again</button>
+    `;
+}
+
+function restartQuiz() {
+    current = 0;
+    score = 0;
+
+    document.querySelector(".quiz-box").innerHTML = `
+        <h1>🏆 Quiz Challenge</h1>
+        <h3 id="question">Question</h3>
+        <div id="answers"></div>
+        <p id="result"></p>
+        <button id="next" onclick="nextQuestion()">
+            Next Question
+        </button>
+        <button onclick="restartQuiz()">Restart Quiz</button>
+    `;
+
+    showQuestion();
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
